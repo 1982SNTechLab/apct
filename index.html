@@ -828,7 +828,8 @@
         <select id="selectTabela" class="select-tabela">
             <option value="fixo">Turno Fixo 6x2</option>
             <option value="semanal">Semanal Trabalha Feriado</option>
-            <option value="duas_turmas">2 Turnos Semanal</option>
+            <option value="duas_turmas">2 Turnos Fixo Semanal</option>
+            <option value="tres_turmas">3 Turnos Fixo Semanal</option>
         </select>
     </div>
 
@@ -936,12 +937,8 @@
         return cicloSemanalStatus[cicloPos]; 
     }
 
-    // --- LÓGICA E DADOS DA NOVA ESCALA: 2 TURNOS SEMANAL (TM e TT) ---
-    // Referência estável: 03/02/2025 (Segunda-feira) que é o Dia 1 do ciclo informado por imagem
+    // --- LÓGICA E DADOS DA ESCALA: 2 TURNOS SEMANAL (TM e TT) ---
     const refDateSemanal2 = new Date(2025, 1, 3); 
-    
-    // Matriz de 21 dias contendo o status de cada dia para G1 (TM) e G2 (TT)
-    // "1" = Trabalha, "F" = Folga
     const cicloSemanal2Status = [
         // Semana 1: Seg a Dom
         { g1: "1", g2: "1" }, { g1: "1", g2: "1" }, { g1: "1", g2: "1" }, { g1: "1", g2: "1" }, { g1: "1", g2: "1" }, { g1: "F", g2: "1" }, { g1: "F", g2: "F" },
@@ -956,6 +953,43 @@
         const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
         let cicloPos = ((diffDays % 21) + 21) % 21;
         return cicloSemanal2Status[cicloPos];
+    }
+
+    // --- LÓGICA E DADOS DA NOVA ESCALA: 3 TURNOS FIXO SEMANAL (TM, TT e TN) ---
+    // Referência base: 03/02/2025 (Segunda-feira) - Dia 1 do ciclo de 21 dias
+    const refDateSemanal3 = new Date(2025, 1, 3);
+    const cicloSemanal3Status = [
+        // Semana 1: Seg a Dom
+        { tm: "1", tt: "1", tn: "F" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "F", tt: "1", tn: "1" },
+        { tm: "F", tt: "F", tn: "F" },
+        // Semana 2: Seg a Dom
+        { tm: "F", tt: "1", tn: "1" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "1", tt: "F", tn: "1" },
+        { tm: "F", tt: "F", tn: "F" },
+        // Semana 3: Seg a Dom
+        { tm: "1", tt: "F", tn: "1" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "1", tt: "1", tn: "1" },
+        { tm: "1", tt: "1", tn: "F" },
+        { tm: "F", tt: "F", tn: "F" }
+    ];
+
+    function getTurnosSemanal3PorData(date) {
+        const diffTime = date - refDateSemanal3;
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        let cicloPos = ((diffDays % 21) + 21) % 21;
+        return cicloSemanal3Status[cicloPos];
     }
 
     // --- FERIADOS ---
@@ -1048,6 +1082,7 @@
             subtitleEl.innerText = "Escala 6x2";
             btn1.innerText = "G1"; btn2.innerText = "G2";
             btn3.style.display = "inline-flex"; btn4.style.display = "inline-flex";
+            btn3.innerText = "G3"; btn4.innerText = "G4";
             if(selectedGrupo !== "G1" && selectedGrupo !== "G2" && selectedGrupo !== "G3" && selectedGrupo !== "G4") {
                 setGrupo("G1");
             }
@@ -1059,6 +1094,16 @@
             btn1.innerText = "TM"; btn2.innerText = "TT";
             btn3.style.display = "none"; btn4.style.display = "none";
             if(selectedGrupo !== "G1" && selectedGrupo !== "G2") {
+                setGrupo("G1");
+            }
+        } else if (tabelaAtiva === "tres_turmas") {
+            areaGrupo.style.display = "flex";
+            labelSeletor.innerText = "🔍 SELECIONAR TURNO:";
+            titleEl.innerText = "⚙️ 3 TURNOS FIXO";
+            subtitleEl.innerText = "Semanal (TM / TT / TN)";
+            btn1.innerText = "TM"; btn2.innerText = "TT"; btn3.innerText = "TN";
+            btn3.style.display = "inline-flex"; btn4.style.display = "none";
+            if(selectedGrupo !== "G1" && selectedGrupo !== "G2" && selectedGrupo !== "G3") {
                 setGrupo("G1");
             }
         } else {
@@ -1113,6 +1158,16 @@
                         const statusTurma = (selectedGrupo === "G1") ? turnosS2.g1 : turnosS2.g2;
                         isTrabalho = (statusTurma !== "F");
                         const labelTurno = (selectedGrupo === "G1") ? "TM" : "TT";
+                        textoStatus = isTrabalho ? labelTurno : 'Folga';
+                    } else if (tabelaAtiva === "tres_turmas") {
+                        const turnosS3 = getTurnosSemanal3PorData(dateObj);
+                        let statusTurma = "F";
+                        let labelTurno = "TM";
+                        if (selectedGrupo === "G1") { statusTurma = turnosS3.tm; labelTurno = "TM"; }
+                        else if (selectedGrupo === "G2") { statusTurma = turnosS3.tt; labelTurno = "TT"; }
+                        else if (selectedGrupo === "G3") { statusTurma = turnosS3.tn; labelTurno = "TN"; }
+                        
+                        isTrabalho = (statusTurma !== "F");
                         textoStatus = isTrabalho ? labelTurno : 'Folga';
                     } else {
                         const statusSemanal = getTurnoSemanalPorData(dateObj);
@@ -1216,6 +1271,20 @@
                 if(index === 0) el.style.width = "24%";
                 if(index === 1) el.style.width = "16%";
             });
+        } else if (tabelaAtiva === "tres_turmas") {
+            thead.innerHTML = `
+                <tr>
+                    <th>DATA</th>
+                    <th>DIA</th>
+                    <th style="width: 20%">TM (06:50)</th>
+                    <th style="width: 20%">TT (14:50)</th>
+                    <th style="width: 20%">TN (22:50)</th>
+                </tr>
+            `;
+            document.querySelectorAll('.escala-table th').forEach((el, index) => {
+                if(index === 0) el.style.width = "24%";
+                if(index === 1) el.style.width = "16%";
+            });
         } else {
             thead.innerHTML = `
                 <tr>
@@ -1278,6 +1347,24 @@
                 
                 tr.appendChild(tdTM);
                 tr.appendChild(tdTT);
+            } else if (tabelaAtiva === "tres_turmas") {
+                const turnosS3 = getTurnosSemanal3PorData(dataObj);
+                
+                const tdTM = document.createElement('td');
+                if(turnosS3.tm === "F") { tdTM.className = "turno-folga-tab"; tdTM.innerText = "F"; }
+                else { tdTM.className = "turno-escala-tab-trabalho"; tdTM.innerText = "T"; }
+                
+                const tdTT = document.createElement('td');
+                if(turnosS3.tt === "F") { tdTT.className = "turno-folga-tab"; tdTT.innerText = "F"; }
+                else { tdTT.className = "turno-escala-tab-trabalho"; tdTT.innerText = "T"; }
+
+                const tdTN = document.createElement('td');
+                if(turnosS3.tn === "F") { tdTN.className = "turno-folga-tab"; tdTN.innerText = "F"; }
+                else { tdTN.className = "turno-escala-tab-trabalho"; tdTN.innerText = "T"; }
+                
+                tr.appendChild(tdTM);
+                tr.appendChild(tdTT);
+                tr.appendChild(tdTN);
             } else {
                 const statusSemanal = getTurnoSemanalPorData(dataObj);
                 const tdStatus = document.createElement('td');
@@ -1311,7 +1398,7 @@
     
     function setGrupo(grupo) {
         selectedGrupo = grupo;
-        localStorage.setItem("grupo-selecionado", grupo); // Salva o grupo escolhido
+        localStorage.setItem("grupo-selecionado", grupo);
         document.querySelectorAll('.grupo-btn').forEach(btn => {
             if(btn.getAttribute('data-grupo') === grupo) btn.classList.add('active');
             else btn.classList.remove('active');
@@ -1319,10 +1406,9 @@
         if(currentView === "calendar") renderCalendar();
     }
 
-    // Interceptador e salvador de mudança no Seletor de Tabelas do App
     document.getElementById("selectTabela").addEventListener("change", (e) => {
         tabelaAtiva = e.target.value;
-        localStorage.setItem("tabela-ativa", tabelaAtiva); // FIXA A ESCOLHA NO LOCALSTORAGE
+        localStorage.setItem("tabela-ativa", tabelaAtiva);
         
         ajustarInterfacePorTabela();
 
@@ -1481,7 +1567,7 @@
         });
     }
 
-    // --- CARREGAMENTO INICIAL DO ESTADO PERSISTIDO ---
+    // --- CARREGAMENTO INICIAL ---
     ajustarInterfacePorTabela();
     setGrupo(selectedGrupo);
     setupModalSelectors();
