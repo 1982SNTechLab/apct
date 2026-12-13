@@ -13,6 +13,12 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        /* --- CORREÇÃO DA LARGURA (EVITA FAIXA PRETA LATERAL) --- */
+        html {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
         /* --- CONFIGURAÇÃO DE TEMAS (VARIÁVEIS DE COR) --- */
         :root {
             --bg-body: linear-gradient(135deg, #501975 0%, #df4a16 100%);
@@ -71,6 +77,9 @@
             align-items: center;
             padding: 12px 8px 30px 8px;
             min-height: 100vh;
+            /* Correção para evitar faixa preta na esquerda */
+            overflow-x: hidden;
+            width: 100%;
         }
 
         /* --- ESTILOS DO MENU SUPERIOR ESQUERDO --- */
@@ -487,6 +496,10 @@
             background: #e2e8f0;
             color: #4a5568;
         }
+        .turno-noite {
+            background: #1e1b4b;
+            color: #ffffff;
+        }
         .feriado-badge {
             background: #fef08a;
             color: #854d0e;
@@ -563,6 +576,7 @@
         }
         
         .turno-escala-tab-trabalho { color: #df4a16; font-weight: 700; font-size: 1.25em; }
+        .turno-escala-tab-noite { color: #1e1b4b; font-weight: 700; font-size: 1.25em; }
         .turno-folga-tab { color: #718096; font-weight: 600; font-size: 1.25em; }
 
         .btn-agenda {
@@ -792,7 +806,7 @@
         <div class="modal-title">Apoiar o Projeto</div>
         <div class="pix-box-area">
             <p class="pix-instructions">Use a opção <strong>Pix Copia e Cola</strong> no aplicativo do seu banco para fazer sua contribuição:</p>
-            <div class="pix-key-display" id="pixCodeText">00020126420014br.gov.bcb.pix0111047785386250205APP015204000053039865802BR5917Sergio Nascimento6009Sao Paulo62100506TABELA63041F16</div>
+            <div class="pix-key-display" id="pixCodeText">4e3ed420-d57b-4d36-a5e1-f1930f89b941</div>
             <button class="btn-pix-copy" id="btnCopyPix" onclick="copyPixCode()">Copiar Código Pix</button>
         </div>
         <div class="modal-actions">
@@ -826,6 +840,7 @@
     <div class="tabela-selector-container">
         <label>🛠️ ESCALA:</label>
         <select id="selectTabela" class="select-tabela">
+            <option value="turno_2x3x2">2x3x2 12h (Letras A-D)</option>
             <option value="fixo">Turno Fixo 6x2</option>
             <option value="semanal">Semanal Trabalha Feriado</option>
             <option value="duas_turmas">2 Turnos Fixo Semanal</option>
@@ -956,7 +971,6 @@
     }
 
     // --- LÓGICA E DADOS DA NOVA ESCALA: 3 TURNOS FIXO SEMANAL (TM, TT e TN) ---
-    // Referência base: 03/02/2025 (Segunda-feira) - Dia 1 do ciclo de 21 dias
     const refDateSemanal3 = new Date(2025, 1, 3);
     const cicloSemanal3Status = [
         // Semana 1: Seg a Dom
@@ -990,6 +1004,51 @@
         const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
         let cicloPos = ((diffDays % 21) + 21) % 21;
         return cicloSemanal3Status[cicloPos];
+    }
+
+    // =========================================================================
+    // --- NOVA ESCALA 2x3x2 12h (LETRAS A, B, C, D) ---
+    // =========================================================================
+    const refDate2x3x2 = new Date(2026, 11, 2); // 2 de dezembro de 2026
+
+    // Ciclo de 28 dias para Letra A
+    const ciclo2x3x2_A = [
+        'D', 'D', 'F', 'F', 'F', 'N', 'N', 'F', 'F', 'D', 'D', 'D', 'F', 'F', 'N', 'N', 'F', 'F', 'F', 'D', 'D', 'F', 'F', 'N', 'N', 'N', 'F', 'F'
+    ];
+
+    // Ciclo de 28 dias para Letra B
+    const ciclo2x3x2_B = [
+        'N', 'N', 'F', 'F', 'F', 'D', 'D', 'F', 'F', 'N', 'N', 'N', 'F', 'F', 'D', 'D', 'F', 'F', 'F', 'N', 'N', 'F', 'F', 'D', 'D', 'D', 'F', 'F'
+    ];
+
+    // Ciclo de 28 dias para Letra C
+    const ciclo2x3x2_C = [
+        'F', 'F', 'D', 'D', 'D', 'F', 'F', 'N', 'N', 'F', 'F', 'F', 'D', 'D', 'F', 'F', 'N', 'N', 'N', 'F', 'F', 'D', 'D', 'F', 'F', 'F', 'N', 'N'
+    ];
+
+    // Ciclo de 28 dias para Letra D
+    const ciclo2x3x2_D = [
+        'F', 'F', 'N', 'N', 'N', 'F', 'F', 'D', 'D', 'F', 'F', 'F', 'N', 'N', 'F', 'F', 'D', 'D', 'D', 'F', 'F', 'N', 'N', 'F', 'F', 'F', 'D', 'D'
+    ];
+
+    // Mapeamento das letras para os ciclos
+    const ciclos2x3x2 = {
+        'G1': ciclo2x3x2_A, // G1 = Letra A
+        'G2': ciclo2x3x2_B, // G2 = Letra B
+        'G3': ciclo2x3x2_C, // G3 = Letra C
+        'G4': ciclo2x3x2_D  // G4 = Letra D
+    };
+
+    function getTurno2x3x2PorData(date) {
+        const diffTime = date - refDate2x3x2;
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        let cicloPos = ((diffDays % 28) + 28) % 28;
+        return {
+            A: ciclo2x3x2_A[cicloPos],
+            B: ciclo2x3x2_B[cicloPos],
+            C: ciclo2x3x2_C[cicloPos],
+            D: ciclo2x3x2_D[cicloPos]
+        };
     }
 
     // --- FERIADOS ---
@@ -1106,6 +1165,16 @@
             if(selectedGrupo !== "G1" && selectedGrupo !== "G2" && selectedGrupo !== "G3") {
                 setGrupo("G1");
             }
+        } else if (tabelaAtiva === "turno_2x3x2") {
+            areaGrupo.style.display = "flex";
+            labelSeletor.innerText = "🔍 SELECIONAR LETRA:";
+            titleEl.innerText = "🕒 ESCALA 2x3x2 12h";
+            subtitleEl.innerText = "DIA 6h45-19h | NOITE 18h45-07h";
+            btn1.innerText = "A"; btn2.innerText = "B"; btn3.innerText = "C"; btn4.innerText = "D";
+            btn3.style.display = "inline-flex"; btn4.style.display = "inline-flex";
+            if(selectedGrupo !== "G1" && selectedGrupo !== "G2" && selectedGrupo !== "G3" && selectedGrupo !== "G4") {
+                setGrupo("G1");
+            }
         } else {
             areaGrupo.style.display = "none";
             titleEl.innerText = "SEMANAL";
@@ -1144,21 +1213,24 @@
                 } else {
                     const dateObj = new Date(currentYear, currentMonth, dayNum);
                     
-                    let isTrabalho = true;
+                    let statusTrabalho = 'F';
                     let textoStatus = "";
+                    let classeTurno = "turno-folga";
 
                     if (tabelaAtiva === "fixo") {
                         const turnos = getTurnoFixoPorData(dateObj);
                         const mapGrupo = { G1: turnos.g1, G2: turnos.g2, G3: turnos.g3, G4: turnos.g4 };
                         const turnoGrupo = mapGrupo[selectedGrupo];
-                        isTrabalho = (turnoGrupo !== "F");
-                        textoStatus = isTrabalho ? `TG${selectedGrupo.charAt(1)}` : 'Folga';
+                        statusTrabalho = (turnoGrupo !== "F") ? 'D' : 'F';
+                        textoStatus = statusTrabalho === 'D' ? `TG${selectedGrupo.charAt(1)}` : 'Folga';
+                        classeTurno = statusTrabalho === 'D' ? 'turno-trabalho' : 'turno-folga';
                     } else if (tabelaAtiva === "duas_turmas") {
                         const turnosS2 = getTurnosSemanal2PorData(dateObj);
                         const statusTurma = (selectedGrupo === "G1") ? turnosS2.g1 : turnosS2.g2;
-                        isTrabalho = (statusTurma !== "F");
+                        statusTrabalho = (statusTurma !== "F") ? 'D' : 'F';
                         const labelTurno = (selectedGrupo === "G1") ? "TM" : "TT";
-                        textoStatus = isTrabalho ? labelTurno : 'Folga';
+                        textoStatus = statusTrabalho === 'D' ? labelTurno : 'Folga';
+                        classeTurno = statusTrabalho === 'D' ? 'turno-trabalho' : 'turno-folga';
                     } else if (tabelaAtiva === "tres_turmas") {
                         const turnosS3 = getTurnosSemanal3PorData(dateObj);
                         let statusTurma = "F";
@@ -1167,12 +1239,31 @@
                         else if (selectedGrupo === "G2") { statusTurma = turnosS3.tt; labelTurno = "TT"; }
                         else if (selectedGrupo === "G3") { statusTurma = turnosS3.tn; labelTurno = "TN"; }
                         
-                        isTrabalho = (statusTurma !== "F");
-                        textoStatus = isTrabalho ? labelTurno : 'Folga';
+                        statusTrabalho = (statusTurma !== "F") ? 'D' : 'F';
+                        textoStatus = statusTrabalho === 'D' ? labelTurno : 'Folga';
+                        classeTurno = statusTrabalho === 'D' ? 'turno-trabalho' : 'turno-folga';
+                    } else if (tabelaAtiva === "turno_2x3x2") {
+                        const turnos2x3x2 = getTurno2x3x2PorData(dateObj);
+                        const letra = selectedGrupo === "G1" ? "A" : selectedGrupo === "G2" ? "B" : selectedGrupo === "G3" ? "C" : "D";
+                        const status = turnos2x3x2[letra];
+                        if (status === 'D') {
+                            statusTrabalho = 'D';
+                            textoStatus = 'Dia';
+                            classeTurno = 'turno-trabalho';
+                        } else if (status === 'N') {
+                            statusTrabalho = 'N';
+                            textoStatus = 'Noite';
+                            classeTurno = 'turno-noite';
+                        } else {
+                            statusTrabalho = 'F';
+                            textoStatus = 'Folga';
+                            classeTurno = 'turno-folga';
+                        }
                     } else {
                         const statusSemanal = getTurnoSemanalPorData(dateObj);
-                        isTrabalho = (statusSemanal !== "F");
-                        textoStatus = isTrabalho ? 'TR' : 'Folga';
+                        statusTrabalho = (statusSemanal !== "F") ? 'D' : 'F';
+                        textoStatus = statusTrabalho === 'D' ? 'TR' : 'Folga';
+                        classeTurno = statusTrabalho === 'D' ? 'turno-trabalho' : 'turno-folga';
                     }
 
                     const isFeriado = feriadosMap.has(`${currentMonth+1}/${dayNum}`);
@@ -1184,7 +1275,7 @@
                     
                     dayDiv.innerHTML = `
                         <div class="day-number">${dayNum}</div>
-                        <div class="turno-status ${isTrabalho ? 'turno-trabalho' : 'turno-folga'}">
+                        <div class="turno-status ${classeTurno}">
                             ${textoStatus}
                         </div>
                         ${isFeriado ? `<div class="feriado-badge" title="${feriadoNome}">${feriadoNome.substring(0, 5)}</div>` : ''}
@@ -1285,6 +1376,21 @@
                 if(index === 0) el.style.width = "24%";
                 if(index === 1) el.style.width = "16%";
             });
+        } else if (tabelaAtiva === "turno_2x3x2") {
+            thead.innerHTML = `
+                <tr>
+                    <th>DATA</th>
+                    <th>DIA</th>
+                    <th style="width: 15%">LETRA A</th>
+                    <th style="width: 15%">LETRA B</th>
+                    <th style="width: 15%">LETRA C</th>
+                    <th style="width: 15%">LETRA D</th>
+                </tr>
+            `;
+            document.querySelectorAll('.escala-table th').forEach((el, index) => {
+                if(index === 0) el.style.width = "22%";
+                if(index === 1) el.style.width = "14%";
+            });
         } else {
             thead.innerHTML = `
                 <tr>
@@ -1365,6 +1471,25 @@
                 tr.appendChild(tdTM);
                 tr.appendChild(tdTT);
                 tr.appendChild(tdTN);
+            } else if (tabelaAtiva === "turno_2x3x2") {
+                const turnos2x3x2 = getTurno2x3x2PorData(dataObj);
+                
+                const letras = ['A', 'B', 'C', 'D'];
+                letras.forEach(letra => {
+                    const td = document.createElement('td');
+                    const status = turnos2x3x2[letra];
+                    if (status === 'D') {
+                        td.className = 'turno-escala-tab-trabalho';
+                        td.innerText = 'DIA';
+                    } else if (status === 'N') {
+                        td.className = 'turno-escala-tab-noite';
+                        td.innerText = 'NOITE';
+                    } else {
+                        td.className = 'turno-folga-tab';
+                        td.innerText = 'F';
+                    }
+                    tr.appendChild(td);
+                });
             } else {
                 const statusSemanal = getTurnoSemanalPorData(dataObj);
                 const tdStatus = document.createElement('td');
@@ -1574,6 +1699,36 @@
     
     if(currentView === "calendar") renderCalendar();
     else renderScaleTable();
+
+    // --- LÓGICA DE PULL TO REFRESH (VOLTAR AO DIA ATUAL AO ARRASTAR PARA BAIXO) ---
+    let touchStartY = 0;
+    let touchEndY = 0;
+
+    window.addEventListener('touchstart', (e) => {
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+        touchEndY = e.changedTouches[0].clientY;
+        
+        if (window.scrollY === 0 && (touchEndY - touchStartY > 120)) {
+            const hoje = new Date();
+            currentYear = hoje.getFullYear();
+            currentMonth = hoje.getMonth();
+            
+            if (modalSelectMonth && modalSelectYear) {
+                modalSelectMonth.value = currentMonth;
+                modalSelectYear.value = currentYear;
+            }
+
+            updateMonthYearLabel();
+            if (currentView === "calendar") {
+                renderCalendar();
+            } else {
+                renderScaleTable();
+            }
+        }
+    }, { passive: true });
 </script>
 </body>
 </html>
