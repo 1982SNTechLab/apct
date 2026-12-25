@@ -37,6 +37,8 @@
             --color-secondary: #6e6e77;
             --btn-active: linear-gradient(90deg, #4f4f56 0%, #2d2d34 100%);
             --btn-view-active: linear-gradient(90deg, #2d2d34 0%, #4f4f56 100%);
+            --bg-dia: #8c7a5b;
+            --bg-noite: #1b1f3b;
         }
 
         /* Tema Azul */
@@ -68,6 +70,166 @@
             --btn-active: linear-gradient(90deg, #334155 0%, #64748b 100%);
             --btn-view-active: linear-gradient(90deg, #64748b 0%, #334155 100%);
         }
+
+        /* Tema Gradiente Dark (gradiente original + interface escura) */
+        [data-theme="gradient-dark"] {
+            --bg-body: linear-gradient(135deg, #501975 0%, #df4a16 100%);
+            --bg-header: linear-gradient(135deg, #501975 0%, #df4a16 100%);
+            --color-primary: #501975;
+            --color-secondary: #df4a16;
+            --btn-active: linear-gradient(90deg, #501975 0%, #df4a16 100%);
+            --btn-view-active: linear-gradient(90deg, #df4a16 0%, #501975 100%);
+        }
+        [data-theme="gradient-dark"] .menu-toggle {
+            background: rgba(0, 0, 0, 0.35);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        [data-theme="gradient-dark"] .header-card {
+            background: rgba(0, 0, 0, 0.18);
+            border-color: rgba(255, 255, 255, 0.15);
+            border-radius: 18px;
+        }
+        [data-theme="gradient-dark"] .app-container {
+            background: #0d0d0f;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        [data-theme="gradient-dark"] .tabela-selector-container,
+        [data-theme="gradient-dark"] .grupo-selector,
+        [data-theme="gradient-dark"] .calendar-nav {
+            background: #0d0d0f;
+            border-bottom-color: #2a2a2e;
+        }
+        [data-theme="gradient-dark"] .calendar-month-view,
+        [data-theme="gradient-dark"] .escala-view {
+            background: #0d0d0f;
+        }
+        [data-theme="gradient-dark"] .tabela-selector-container label,
+        [data-theme="gradient-dark"] .grupo-selector span {
+            color: #ffffff;
+        }
+        [data-theme="gradient-dark"] .select-tabela {
+            background-color: #0d0d0f;
+            border-color: #34343a;
+            color: #f0abfc;
+        }
+        [data-theme="gradient-dark"] .select-tabela option,
+        [data-theme="gradient-dark"] .select-custom option {
+            background: #17171a;
+            color: #f0abfc;
+        }
+        [data-theme="gradient-dark"] .grupo-btn {
+            background: #0d0d0f;
+            border-color: #34343a;
+            color: #e4e4e7;
+        }
+        [data-theme="gradient-dark"] .grupo-btn.active {
+            background: var(--btn-active);
+            border-color: transparent;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(223, 74, 22, 0.35);
+        }
+        [data-theme="gradient-dark"] .nav-controls {
+            background: #0d0d0f;
+            border-color: #34343a;
+        }
+        [data-theme="gradient-dark"] .nav-btn:first-child { border-right-color: #34343a; }
+        [data-theme="gradient-dark"] .nav-btn:last-child { border-left-color: #34343a; }
+        [data-theme="gradient-dark"] .nav-btn:active { background: #1f1f23; }
+        [data-theme="gradient-dark"] .view-toggle {
+            background: #1a1a1d;
+            border-color: #34343a;
+        }
+        [data-theme="gradient-dark"] .view-btn { color: #a1a1aa; }
+        [data-theme="gradient-dark"] .view-btn.active {
+            background: var(--btn-view-active);
+            color: #ffffff;
+        }
+        [data-theme="gradient-dark"] .weekdays span { color: #8a8a92; }
+        [data-theme="gradient-dark"] .calendar-day {
+            background: #101012;
+            border-color: #2c2c31;
+        }
+        [data-theme="gradient-dark"] .calendar-day.empty {
+            background: transparent;
+            border: none;
+        }
+        [data-theme="gradient-dark"] .calendar-day.today {
+            border: 2px solid #8b4fb8;
+            box-shadow: 0 0 10px rgba(139, 79, 184, 0.45);
+        }
+        [data-theme="gradient-dark"] .day-number { color: #ffffff; }
+        [data-theme="gradient-dark"] .turno-trabalho {
+            background: var(--btn-view-active);
+            color: #ffffff;
+        }
+        [data-theme="gradient-dark"] .turno-noite {
+            background: #8c7a5b;
+            color: #ffffff;
+        }
+        [data-theme="gradient-dark"] .turno-folga {
+            background: #2b303b;
+            color: #9aa3b2;
+        }
+        [data-theme="gradient-dark"] .feriado-badge {
+            background: #4a3d12;
+            color: #eab308;
+        }
+        [data-theme="gradient-dark"] .feriado-marker {
+            background: #4a3d12;
+            color: #eab308;
+        }
+        [data-theme="gradient-dark"] .observ-box {
+            background: #121214;
+        }
+        [data-theme="gradient-dark"] .observ-box h3 { color: #ffffff; }
+        [data-theme="gradient-dark"] .observ-box > div:first-child {
+            border-bottom-color: #3a3a40 !important;
+        }
+        [data-theme="gradient-dark"] #feriadosMesList li,
+        [data-theme="gradient-dark"] #feriadosMesList li span:not([style*="df4a16"]) {
+            color: #d4d4d8 !important;
+        }
+        [data-theme="gradient-dark"] .btn-agenda {
+            background: #121214;
+        }
+        [data-theme="gradient-dark"] .btn-agenda:hover,
+        [data-theme="gradient-dark"] .btn-agenda:active {
+            background: var(--color-secondary);
+            color: #ffffff;
+        }
+        [data-theme="gradient-dark"] .footer-note {
+            background: #0d0d0f;
+            color: #a1a1aa;
+        }
+        /* Visão "Escala" (tabela) */
+        [data-theme="gradient-dark"] .escala-table td {
+            color: #d4d4d8;
+            border-bottom-color: #26262a;
+        }
+        [data-theme="gradient-dark"] .col-data { color: #c084fc; }
+        [data-theme="gradient-dark"] .sab { color: #c084fc !important; }
+        [data-theme="gradient-dark"] .turno-escala-tab-noite { color: #8c7a5b; }
+        [data-theme="gradient-dark"] .turno-folga-tab { color: #8b93a3; }
+        /* Janelas (modais) */
+        [data-theme="gradient-dark"] .modal-content { background: #17171a; }
+        [data-theme="gradient-dark"] .modal-title { color: #f0abfc; }
+        [data-theme="gradient-dark"] .select-custom {
+            background-color: #0d0d0f;
+            border-color: #34343a;
+            color: #f0abfc;
+        }
+        [data-theme="gradient-dark"] .btn-cancelar {
+            background: #2b303b;
+            color: #d4d4d8;
+        }
+        [data-theme="gradient-dark"] .pix-box-area { background: #121214; }
+        [data-theme="gradient-dark"] .pix-instructions { color: #d4d4d8; }
+        [data-theme="gradient-dark"] .pix-key-display {
+            background: #0d0d0f;
+            border-color: #34343a;
+            color: #e4e4e7;
+        }
+        [data-theme="gradient-dark"] #agendaPromptModal p { color: #d4d4d8 !important; }
 
         body {
             background: var(--bg-body);
@@ -272,7 +434,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid #d0d0d0;
             gap: 10px;
         }
         .tabela-selector-container label {
@@ -309,12 +471,12 @@
             justify-content: space-between;
             align-items: center;
             gap: 4px;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid #d0d0d0;
         }
         .grupo-selector span {
-            font-size: 0.75rem;
-            color: #555555;
-            font-weight: 600;
+            font-size: 0.675rem;
+            color: #1e1e24;
+            font-weight: 700;
             display: flex;
             align-items: center;
             gap: 4px;
@@ -499,6 +661,20 @@
         .turno-noite {
             background: #1e1b4b;
             color: #ffffff;
+            /* Aplica as cores sutis de DIA e NOITE apenas no Tema Escuro */
+[data-theme="dark"] .turno-trabalho {
+    background: var(--bg-dia);
+}
+[data-theme="dark"] .turno-noite {
+    background: var(--bg-noite);
+}
+[data-theme="dark"] .turno-escala-tab-trabalho {
+    color: var(--bg-dia);
+}
+[data-theme="dark"] .turno-escala-tab-noite {
+    color: var(--bg-noite);
+}
+
         }
         .feriado-badge {
             background: #fef08a;
@@ -578,6 +754,19 @@
         .turno-escala-tab-trabalho { color: #df4a16; font-weight: 700; font-size: 1.25em; }
         .turno-escala-tab-noite { color: #1e1b4b; font-weight: 700; font-size: 1.25em; }
         .turno-folga-tab { color: #718096; font-weight: 600; font-size: 1.25em; }
+/* Aplica as cores sutis de DIA e NOITE apenas no Tema Escuro */
+[data-theme="dark"] .turno-trabalho {
+    background: var(--bg-dia);
+}
+[data-theme="dark"] .turno-noite {
+    background: var(--bg-noite);
+}
+[data-theme="dark"] .turno-escala-tab-trabalho {
+    color: var(--bg-dia);
+}
+[data-theme="dark"] .turno-escala-tab-noite {
+    color: var(--bg-noite);
+}
 
         .btn-agenda {
             background: #ffffff;
@@ -781,6 +970,7 @@
 <div class="sidebar-menu" id="sidebarMenu">
     <h4>Paleta de Cores</h4>
     <button class="theme-btn active-theme" data-theme-id="default">Gradiente Original</button>
+    <button class="theme-btn" data-theme-id="gradient-dark">Gradiente Dark</button>
     <button class="theme-btn" data-theme-id="dark">Tema Escuro</button>
     <button class="theme-btn" data-theme-id="blue">Azul Tecnológico</button>
     <button class="theme-btn" data-theme-id="pink">Pastel Rosa</button>
@@ -805,7 +995,7 @@
     <div class="modal-content">
         <div class="modal-title">Apoiar o Projeto</div>
         <div class="pix-box-area">
-            <p class="pix-instructions">Use a opção <strong>Pix Copia e Cola</strong> no aplicativo do seu banco para fazer sua contribuição:</p>
+            <p class="pix-instructions">Use a opção <strong>PIX</strong> no aplicativo do seu banco para fazer sua contribuição:</p>
             <div class="pix-key-display" id="pixCodeText">4e3ed420-d57b-4d36-a5e1-f1930f89b941</div>
             <button class="btn-pix-copy" id="btnCopyPix" onclick="copyPixCode()">Copiar Código Pix</button>
         </div>
